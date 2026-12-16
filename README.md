@@ -1,174 +1,162 @@
-# GGSTUDIOS File Share
+# GGShare by GGSTUDIOS
 
-A self-hosted file server and live screen sharer for Windows. Share one or many folders from your PC through a clean web page, stream videos straight to VLC or your browser, put it all on the internet with a **fixed link**, and let it run silently in the system tray from the moment Windows starts.
+A self-hosted file-sharing server for Windows and other Node.js platforms. Share folders over your local network or the internet, browse and download files from a mobile-friendly web interface, stream media, and optionally share your Windows desktop live.
 
-No cloud account, no upload limits, no subscription. Your files stay on your PC.
+**Your files stay on the host machine.** GGShare does not require uploading your library to a third-party cloud storage provider.
 
----
+> **Project status:** The repository currently has no published GitHub Releases. Build the Windows application from source using the instructions below.
 
-## Features
+## Contents
 
-**File sharing**
-- Share **multiple folders at once**; each one appears as a top-level folder on the website
-- Browse, search, download, and download whole folders as a zip
-- Upload, create folders, rename and delete (admin only), with a **recycle bin** (kept for 30 days)
-- **Expiring share links** (24 hours) that work without a password
-- Video and audio streaming with seeking (HTTP range requests), works in browsers and **VLC**
-- Mobile friendly dark interface
+- [Highlights](#highlights)
+- [Requirements](#requirements)
+- [Get started on Windows](#get-started-on-windows)
+- [Access from other devices](#access-from-other-devices)
+- [Run the server directly](#run-the-server-directly)
+- [Documentation](#documentation)
+- [Repository layout](#repository-layout)
+- [Security](#security)
+- [Build and contribute](#build-and-contribute)
+- [License](#license)
 
-**Live screen sharing**
-- Captures your full desktop (with the mouse) at up to **120 FPS** and streams H.264 to any modern browser
-- Encoders: CPU (x264), NVIDIA NVENC, Intel QuickSync, AMD AMF. Falls back to CPU automatically if a GPU encoder is not available
-- Choose bitrate (8 to 40 Mbps) and FPS (15 to 120)
-- Own **Live Screen** tab on the website
+## Highlights
 
-**Internet access (no router setup)**
-- **Random link:** free Cloudflare quick tunnel
-- **Fixed / custom / short link:** Cloudflare named tunnel on your own domain
-- **Fixed link, no domain needed:** ngrok static domain
+### File sharing
+- Share one or multiple folders from a host device.
+- Browse, search, and download files through a responsive web interface.
+- Download folders as ZIP archives.
+- Upload, create folders, rename, and delete files when authenticated as an administrator.
+- Recycle-bin support and expiring share links.
+- Stream audio and video with HTTP range support; compatible with browsers and VLC.
 
-**Runs by itself**
-- Hidden in the **system tray only** (no taskbar button)
-- **Starts with Windows**, starts the server and connects your fixed link automatically
-- Restarts itself if the server crashes or the link drops
-- Real **installer wizard** with uninstaller and an autostart option
-- Passwords and tokens are stored encrypted with Windows DPAPI
+### Live desktop sharing on Windows
+- Share the Windows desktop through the web interface.
+- Supports CPU encoding and available NVIDIA, Intel, or AMD hardware encoders.
+- Configure stream bitrate and frame rate.
 
-**Web admin panel** (admin login)
-- Restart server, restart internet link, shut down server
-- Start / stop screen share, toggle read-only mode
-- Log out other devices, revoke share links, empty the recycle bin
-- Live stats: uptime, connected devices, data sent and received
+### Network access
+- Open the server on the local machine or other devices on the same network.
+- Optional internet access through Cloudflare Tunnel or ngrok.
+- Cloudflare quick tunnels can provide temporary public links; named tunnels and ngrok static domains can provide stable links.
 
-**Security**
-- Separate **viewer** and **admin** passwords
-- Blocks an IP address for 10 minutes after repeated wrong passwords
-- Read-only mode, path traversal protection, server controls disabled unless an admin password is set
-- It will not go online automatically unless a viewer password is set
-
----
+### Windows companion app
+- System-tray application with optional Windows startup.
+- Installer and uninstaller.
+- Encrypted storage for supported credentials using Windows DPAPI.
+- Admin controls for server operations and sharing settings.
 
 ## Requirements
 
-| What | Needed for |
-|------|-----------|
-| Windows 10 or 11 | the app |
-| [Node.js](https://nodejs.org) (LTS) | the server (required) |
-| [ffmpeg](https://ffmpeg.org) | live screen sharing (optional) |
-| [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) or [ngrok](https://ngrok.com) 3.20+ | internet link (optional) |
+| Component | Purpose |
+| --- | --- |
+| Windows 10 or 11 | Windows companion app and desktop sharing |
+| [Node.js LTS](https://nodejs.org/) | Runs the file server |
+| [FFmpeg](https://ffmpeg.org/) | Optional desktop streaming support |
+| [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) | Optional Cloudflare Tunnel |
+| [ngrok](https://ngrok.com/) 3.20+ | Optional stable public link |
 
-The installer can install Node.js, ffmpeg and ngrok for you with `winget`.
+The installer can offer to install supported dependencies through Windows Package Manager (winget). See the [complete setup guide](SETUP.md).
 
----
+## Get started on Windows
 
-## Supported platforms
+1. Download this repository using **Code → Download ZIP**, or clone it:
+   ```powershell
+   git clone https://github.com/ganeshgamerz58/GGFILE-HOSTING-SERVER-BY-GGSTUDIOS.git
+   ```
+2. Extract the archive if you downloaded ZIP.
+3. Run `Build.bat`. It uses the .NET Framework C# compiler included with supported Windows installations.
+4. When the build completes, run `GGShare-Setup.exe`.
+5. Launch GGShare, add the folders you want to share, and set both a **Viewer password** and an **Admin password**.
+6. Start the server and open the local link shown by the app.
 
-| Host device | Files + web page | Live screen share | Auto-start |
-|-------------|:---:|:---:|:---:|
-| Windows 10 / 11 | yes | yes | yes (tray app + installer) |
-| Linux / Raspberry Pi | yes | no | yes (systemd) |
-| macOS | yes | no | yes (launchd) |
-| Android (Termux) | yes | no | yes (Termux:Boot) |
-| Docker | yes | no | yes |
+If Windows SmartScreen displays a warning for a locally built, unsigned executable, verify that you built it from this repository before deciding whether to run it.
 
-Any device with a browser (or VLC) can open the shared files.
+## Access from other devices
 
-**Full step-by-step instructions for every platform: [SETUP.md](SETUP.md)**
+- **Same device:** open the local address displayed by GGShare.
+- **Same Wi-Fi/LAN:** open the LAN address displayed by GGShare from another device.
+- **Internet:** configure Cloudflare Tunnel or ngrok in the app.
 
----
+Do not expose a server to the public internet without setting strong, unique viewer and administrator passwords. Review the [security guide](docs/SECURITY.md) before enabling remote access.
 
-## Quick start (Windows)
+## Run the server directly
 
-1. Download or clone this repository.
-2. Double-click **`Build.bat`**. It uses the C# compiler that is already part of Windows (no Visual Studio needed) and creates:
-   - `GGShare.exe` (the app)
-   - `GGShare-Setup.exe` (the installer, which contains the app)
-3. Run **`GGShare-Setup.exe`**, follow the wizard and tick **Start automatically when Windows starts**.
-4. Open GGSTUDIOS File Share, click **Add** (or drag folders onto the list), set a **Viewer password** and an **Admin password**, then click **Start Server**.
+The server can run without the Windows tray application on platforms with Node.js. Desktop capture is Windows-only.
 
-Open the **This PC** or **Wi-Fi / LAN** link in any browser on your network.
-
-> Windows SmartScreen may warn about an unsigned app you built yourself. Click **More info** and **Run anyway**.
-
-### Put it online with a fixed link
-
-Click the gear button next to **Internet** and pick a mode:
-
-- **Cloudflare (your own domain):** in Cloudflare Zero Trust create a tunnel, copy its token, add a Public Hostname pointing to `http://localhost:<your port>`, then paste the token and hostname.
-- **ngrok (free):** claim your free static domain and copy your authtoken from the ngrok dashboard, then paste both.
-
-Click **Go Online**. Tick **Start with Windows** and **Auto-start server + go online** and it will do this on every boot, hidden in the tray.
-
----
-
-## Playing videos in VLC
-
-Use the direct file link: `http://<host>:<port>/<folder>/<file>`.
-
-If you set a viewer password, VLC will ask for credentials. Type **any user name** and the **viewer password**. You can also use a link with the password in it (`...?key=PASSWORD`) or a **24 hour share link** from the website, which needs no password.
-
----
-
-## Run the server without the app
-
-The server is a single Node.js file, so it also runs on its own (Windows, Linux or macOS). Screen sharing is Windows only.
+Share one folder:
 
 ```bash
-# share one folder
 GG_ROOT=/path/to/folder node server.js
-
-# share several, with passwords, on port 9000
-GG_ROOTS='["/data/movies","/data/docs"]' GG_PORT=9000 GG_VIEW=viewpass GG_ADMIN=adminpass node server.js
 ```
 
-On Windows Command Prompt use `set GG_ROOT=D:\Share` then `node server.js`.
+Share multiple folders and set passwords:
 
-| Variable | Meaning | Default |
-|----------|---------|---------|
-| `GG_ROOT` | folder to share | none |
-| `GG_ROOTS` | JSON array of folders to share | none |
-| `GG_PORT` | port | `8080` |
-| `GG_VIEW` | viewer password | none |
-| `GG_ADMIN` | admin password (needed for uploads, deletes and server controls) | none |
-| `GG_RO` | `1` for read-only | off |
-| `GG_UI` | path to `index.html` | next to `server.js` |
-| `GG_ENC` `GG_BR` `GG_FPS` `GG_FFMPEG` | screen share encoder, bitrate (e.g. `15M`), FPS, ffmpeg path | `libx264`, `15M`, `60` |
+```bash
+GG_ROOTS='["/data/media","/data/documents"]' \
+GG_PORT=8080 \
+GG_VIEW='replace-with-a-strong-viewer-password' \
+GG_ADMIN='replace-with-a-strong-admin-password' \
+node server.js
+```
 
-With no passwords set, anyone who can reach the server can use it. Always set passwords before putting it on the internet.
+On Windows Command Prompt, set environment variables with `set NAME=value` before running `node server.js`.
 
----
+| Variable | Description | Default |
+| --- | --- | --- |
+| `GG_ROOT` | Single folder to share | Not set |
+| `GG_ROOTS` | JSON array of folders to share | Not set |
+| `GG_PORT` | HTTP server port | `8080` |
+| `GG_VIEW` | Viewer password | Not set |
+| `GG_ADMIN` | Administrator password | Not set |
+| `GG_RO` | Set to `1` for read-only mode | Off |
+| `GG_UI` | Path to the web interface HTML | Beside `server.js` |
+| `GG_ENC`, `GG_BR`, `GG_FPS`, `GG_FFMPEG` | Desktop-stream encoder settings | See source/setup guide |
 
-## Project layout
+With no passwords configured, anyone who can reach the server may be able to access its features. Configure authentication before sharing a network or public link.
 
-| File | Purpose |
-|------|---------|
-| `server.js` | the web server (files, auth, screen stream, admin API) |
-| `index.html` | the website (files, live screen, server controls) |
-| `GGShare.cs` | the Windows tray app |
-| `Setup.cs`, `Setup.manifest` | the installer and uninstaller |
-| `Build.bat` | builds `GGShare.exe` and `GGShare-Setup.exe` |
-| `app.ico` | icon |
+## Documentation
 
-The app is plain C# for the .NET Framework 4 compiler that ships with Windows, so there is nothing extra to install to build it.
+| Guide | Description |
+| --- | --- |
+| [Setup guide](SETUP.md) | Step-by-step setup for Windows, Linux, macOS, Android/Termux, and Docker |
+| [Architecture](docs/ARCHITECTURE.md) | Main components and how they fit together |
+| [Security guide](docs/SECURITY.md) | Passwords, remote access, and safe sharing practices |
+| [Versioning](docs/VERSIONING.md) | Version and release policy |
+| [Changelog](CHANGELOG.md) | Project change history |
+| [Contributing](CONTRIBUTING.md) | How to report issues and propose changes |
 
----
+## Repository layout
 
-## Troubleshooting
+```text
+.
+├── .github/                 # Issue templates and contribution workflows
+├── assets/                  # Project screenshots and visual assets
+├── docs/                    # Additional technical documentation
+├── Build.bat                # Builds the Windows app and installer
+├── GGShare.cs               # Windows system-tray application
+├── Setup.cs                 # Windows installer / uninstaller
+├── Setup.manifest           # Installer manifest
+├── app.ico                  # Windows application icon
+├── index.html               # Browser interface
+├── server.js                # Node.js file server and APIs
+├── SETUP.md                 # Cross-platform setup instructions
+├── CHANGELOG.md             # Change history
+├── CONTRIBUTING.md          # Contribution guide
+└── LICENSE                  # MIT license
+```
 
-- **Screen share says ffmpeg is missing:** run `winget install ffmpeg`, then click the button again.
-- **GPU encoder error:** pick CPU (x264). The app also switches to CPU automatically.
-- **ngrok says the version is too old:** run `ngrok update`.
-- **Other devices on Wi-Fi cannot connect:** allow Node.js through Windows Firewall on private networks.
-- **VLC cannot open the link:** include the folder name in the path and enter the viewer password when asked.
+The build-related source files remain at the repository root because the current `Build.bat` expects those paths.
 
----
+## Security
 
-## Security notes
+GGShare can expose personal files and provide administrative file operations. Share only directories you intend to expose, use strong unique passwords, and understand the tunnel provider and network configuration you choose. The local server uses HTTP; a configured Cloudflare or ngrok tunnel provides the public HTTPS endpoint.
 
-- The local web server speaks plain HTTP. The Cloudflare and ngrok tunnels add HTTPS for internet access.
-- A fixed public link is easy to find, so use strong passwords.
-- Only share files you have the right to share.
+Read [docs/SECURITY.md](docs/SECURITY.md) before enabling internet access. Only share content you own or have permission to distribute.
+
+## Build and contribute
+
+To build the Windows application, run `Build.bat` from the repository root on Windows. For changes, please read [CONTRIBUTING.md](CONTRIBUTING.md), test the affected workflows, and include clear reproduction steps for bug reports.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+GGShare is distributed under the [MIT License](LICENSE).
